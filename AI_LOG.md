@@ -49,3 +49,27 @@ This file records how AI tools were used in this repository: what was requested,
 - `uv run python -m ga4_bigquery_mcp --start 2020-12-01 --end 2020-12-31`: the three analyses returned the same rows and the same bytes estimates as the console (83.97 MB, 35.51 MB, 71.47 MB). The equal estimates for the parameterized queries show that `_TABLE_SUFFIX` parameters limit the tables scanned.
 - Cross-check: 2,434 purchases in December in both the traffic and the daily revenue analysis.
 - Code read function by function; no credentials, project ID or out-of-scope references in the new files.
+
+## Block 2 (part 1) – Minimum group size and tests (2026-12-11)
+
+**Done manually**
+- December 2020 `traffic_by_source` output reviewed: 12 source/medium groups, three of them with a single user.
+- Console check: 104,315 distinct users in December 2020 against 125,411 summed over the groups. The same user can appear in more than one group, so per-group user counts cannot be summed.
+- The merge query was drafted with a separate AI assistant (Claude) and run in the console with literal values before being given to the agent: same bytes estimate as the current query (83.97 MB), the same nine groups with the same numbers, one merged row with null users and 0 purchases, 2,434 purchases in total.
+
+**Requested from the agent**
+- Plan mode, then built in Agent mode: `MIN_USERS_PER_GROUP = 10` as a project policy parameter; the merge query given verbatim with `@min_users`; an output check (`_check_traffic_rows`, `UnsafeOutputError`); unit tests without BigQuery; integration tests against BigQuery that run only with `RUN_BIGQUERY_TESTS=1`.
+- Dev dependency added: `pytest` 9.2.0.
+
+**Corrected**
+- After review, the output check did not reject rows where `below_threshold` was missing or not a boolean. A rule and three test cases (missing key, `None`, `0`) were added in Agent mode.
+
+**Verified**
+- `git status`: only the requested files changed; `bigquery_client.py` and `__main__.py` untouched.
+- `RUN_BIGQUERY_TESTS=1 uv run pytest`, before the additional check: 38 passed. Reference values matched: 2,434 purchases in both analyses, 107 purchases on 2020-12-01, revenue 160,555, top product and cost cap rejection.
+- `uv run pytest`, after the additional check: 34 passed, 7 skipped.
+- Code read piece by piece; no credentials or out-of-scope references in the new files.
+
+**Open**
+- `run_query` still creates a new `bigquery.Client` on every call (from block 1).
+- README to state: users per row overlap and are not summed; the threshold applies to users, not purchases; two requests with overlapping periods can isolate a single day by difference.

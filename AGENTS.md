@@ -1,0 +1,6 @@
+- Keep changes small and modify only the files named in the request.
+- Add dependencies only with uv add, and list every added dependency in the reply.
+- Before using a library function, check the installed version of the package and its documentation; do not rely on memory.
+- Do not delete or rewrite existing comments that are unrelated to the requested change.
+- When a tests/ directory exists, run uv run pytest after every change and report the result.
+- Do not create commits; commits are made manually.

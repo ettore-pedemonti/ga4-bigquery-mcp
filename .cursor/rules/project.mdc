@@ -1,0 +1,20 @@
+---
+description: Project conventions for stack, language, comments and data access
+alwaysApply: true
+---
+
+# Project
+
+MCP server that exposes a fixed set of approved analyses over the BigQuery public dataset `bigquery-public-data.ga4_obfuscated_sample_ecommerce`. Python 3.12, managed with uv, src layout (`src/ga4_bigquery_mcp/`), tests with pytest.
+
+# Language
+
+English for code, comments, docstrings, identifiers and commit messages.
+
+# Comments
+
+Comments explain what the code does and why. No references to people, companies or any context outside the repository. No comments addressed to the reader and no lecture-style tone.
+
+# Data access
+
+SQL queries use BigQuery query parameters, never string concatenation or string formatting. Every query goes through the single function that applies the bytes-processed estimate and the cost cap. Never add a tool that runs free-form SQL. No tool returns `user_pseudo_id` or row-level user data; tools return aggregates only. No credentials, keys or tokens in any file.

@@ -1,0 +1,17 @@
+[project]
+name = "ga4-bigquery-mcp"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Ettore Pedemonti", email = "91797276+ettore-pedemonti@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+ga4-bigquery-mcp = "ga4_bigquery_mcp:main"
+
+[build-system]
+requires = ["uv_build>=0.13.12,<0.14.0"]
+build-backend = "uv_build"

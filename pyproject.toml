@@ -7,7 +7,9 @@ authors = [
     { name = "Ettore Pedemonti", email = "91797276+ettore-pedemonti@users.noreply.github.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "google-cloud-bigquery>=3.47.2",
+]
 
 [project.scripts]
 ga4-bigquery-mcp = "ga4_bigquery_mcp:main"

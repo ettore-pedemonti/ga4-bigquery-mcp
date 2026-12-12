@@ -118,3 +118,33 @@ This file records how AI tools were used in this repository: what was requested,
 **Open**
 - Calls rejected by the SDK for a wrong argument type (for example `limit` sent as text) never reach the tool function, so they are not in the call log.
 - The server has not yet been started from a real MCP client.
+
+
+## Block 3 – MCP clients: Claude Desktop and an ADK agent (2026-12-12)
+
+**Done manually**
+- The server was registered in Claude Desktop (configuration outside the repository). Asked which traffic sources brought the most purchases in December 2020, it returned the reference figures; a question on December 2019 was rejected with `invalid_input`. The call log contained exactly those two lines.
+- `.env`, `.env.*` and `.adk/` added to `.gitignore` before any key existed, checked with `git check-ignore`.
+- A Gemini API key was created in Google AI Studio; it is stored only in `agents/ga4_analyst/.env`, which is not tracked.
+- Local model: `qwen4:35b-a3b-q4_K_M` pulled with Ollama 0.40.22.
+- Installed-package behaviour checked before the request: a stdio server started by the `mcp` client inherits only `HOME`, `LOGNAME`, `PATH`, `SHELL`, `TERM` and `USER`, plus the variables passed explicitly; `adk web` loads the agent's `.env` before importing `agent.py`.
+
+**Requested from the agent**
+- Plan mode, then built in Agent mode: `agents/ga4_analyst/agent.py` with a single agent whose only tools are the four MCP analyses (`tool_filter`), started over stdio from the console script of the same virtual environment. The server receives only `GOOGLE_CLOUD_PROJECT` and, when set, `GA4_MCP_CALL_LOG`. The model is read from `GA4_AGENT_MODEL`: Gemini by default, a local model through LiteLLM for `ollama_chat/` values.
+- Dependency group `agent`: `google-adk` 2.16.1 with the `mcp` extra and `litellm` 1.106.2 (`google-genai` 3.9.0 resolved with them); `mcp` stays at 2.3.0.
+
+**Corrected**
+- Before building: the plan assumed pytest puts the project root on `sys.path`. Because `tests/` has no `__init__.py`, pytest inserts `tests/` instead, so `pythonpath = ["agents"]` was added and the module is imported as `ga4_analyst.agent`, the name `adk web` uses. Starting `adk web` was removed from the agent's verification steps.
+- After the first run: every tool call timed out after 5 seconds and the model called `traffic_by_source` again. In `google-adk` 2.16.1 the `StdioConnectionParams` timeout (default 5 seconds) is also the read timeout of each tool call. Set to 60 seconds, with a test.
+- After the second run: the answer contained an explanation of `(data deleted)` that no tool returned. The instruction now says not to add explanations absent from the tool results and to report placeholder values as they appear. In the rerun the explanation did not appear. This is an instruction, not a guarantee: the hard limits (cost cap, minimum group size, no free SQL) are enforced in the server.
+
+**Verified**
+- `uv run pytest`: 96 passed, 7 skipped.
+- `adk web` with `qwen4:35b-a3b-q4_K_M` (`ollama_chat`): the December 2020 question produced one `traffic_by_source` call for 2020-12-01 to 2020-12-31 and the reference figures (632, 544, 372 and 288 purchases for the first four sources; 2,434 in total); user counts were not summed across rows.
+- The Dev UI hides `<Other>` because it renders it as an HTML tag; the raw model response contains it.
+- A test checks that `GOOGLE_API_KEY` and `GEMINI_API_KEY` are never passed to the server.
+- Code read function by function; no credentials or out-of-scope references in the new files.
+
+**Open**
+- `gemini-3.8-flash` not yet verified end to end: the run after the timeout fix returned `503 UNAVAILABLE` (high demand).
+- A client timeout does not stop the server: a query can complete after the client has discarded its result. Not checked in the call log.

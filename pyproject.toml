@@ -20,6 +20,16 @@ requires = ["uv_build>=0.13.12,<0.14.0"]
 build-backend = "uv_build"
 
 [dependency-groups]
+agent = [
+    "google-adk[mcp]>=2.16.1,<3",
+    "litellm>=1.84,<1.106.3",
+]
 dev = [
     "pytest>=9.2.0",
 ]
+
+[tool.uv]
+default-groups = ["dev", "agent"]
+
+[tool.pytest.ini_options]
+pythonpath = ["agents"]

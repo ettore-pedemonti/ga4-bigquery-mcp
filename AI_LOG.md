@@ -95,3 +95,26 @@ This file records how AI tools were used in this repository: what was requested,
 **Open**
 - The lock serializes writes within one process only; several processes writing the same file are not coordinated.
 - The BigQuery client is not closed explicitly; it lives as long as the process.
+
+## Block 2 (part 2b) – MCP server (2026-12-12)
+
+**Done manually**
+- SDK behaviour checked against the current documentation before the request: `MCPServer`; `ToolError`, whose message reaches the client, against any other exception, shown only as "Error executing tool <name>"; dict return values as structured content; stdio as the default transport, with stdout reserved for the protocol; in-memory tests with `Client`.
+
+**Requested from the agent**
+- Plan mode, then built in Agent mode: `server.py` with four read-only tools (`list_analyses`, `traffic_by_source`, `revenue_by_day`, `top_products`); dates received as ISO strings and parsed in project code; one call-log line per call before any response; a fixed client message for each error type, with only `InvalidInputError` passing its own message; no data returned when the call log cannot be written; `main()` checks the call log and does not start the server if it cannot be opened. The script entry points at `ga4_bigquery_mcp.server:main`, and `__init__.py` no longer prints.
+- Dependency added: `mcp` 2.3.0 (`anyio` 4.16.0 installed with it).
+
+**Corrected**
+- Before building: success logging was moved outside the `try` that guards the analysis call, so a call-log failure is not handled as an analysis error; handlers catch `Exception`, never `BaseException`; a test checks that the failure is logged once.
+- After review: `main()` caught `Exception` and then checked the type, changed to `except CallLogUnavailable`. Tests added for `top_products` (the limit is logged as an integer; an invalid limit is logged as `invalid_input` with null parameters) and for `revenue_by_day`.
+
+**Verified**
+- `git status`: only the planned files changed.
+- `uv run pytest`: 83 passed, 7 skipped. The BigQuery tests were not rerun: the query path is unchanged since part 2a.
+- A marker string sent as a date appears neither in the tool response nor in the call log; the text of an internal exception appears in neither.
+- Code read function by function; no credentials or out-of-scope references in the new files.
+
+**Open**
+- Calls rejected by the SDK for a wrong argument type (for example `limit` sent as text) never reach the tool function, so they are not in the call log.
+- The server has not yet been started from a real MCP client.

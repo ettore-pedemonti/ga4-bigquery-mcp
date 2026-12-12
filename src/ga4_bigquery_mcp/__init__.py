@@ -1,2 +1,1 @@
-def main() -> None:
-    print("Hello from ga4-bigquery-mcp!")
+"""Fixed aggregate analyses of the GA4 sample dataset, exposed as an MCP server."""

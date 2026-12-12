@@ -9,10 +9,11 @@ authors = [
 requires-python = ">=3.12"
 dependencies = [
     "google-cloud-bigquery>=3.47.2",
+    "mcp>=2,<3",
 ]
 
 [project.scripts]
-ga4-bigquery-mcp = "ga4_bigquery_mcp:main"
+ga4-bigquery-mcp = "ga4_bigquery_mcp.server:main"
 
 [build-system]
 requires = ["uv_build>=0.13.12,<0.14.0"]

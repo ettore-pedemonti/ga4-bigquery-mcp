@@ -1,5 +1,6 @@
 """Single entry point for parameterized queries, with a bytes cap."""
 
+from functools import cache
 from typing import Any
 
 from google.cloud import bigquery
@@ -9,7 +10,21 @@ BYTES_CAP = 1024**3
 
 
 class CostCapExceeded(Exception):
-    """The dry-run estimate is missing or larger than BYTES_CAP."""
+    """The dry-run estimate is missing or larger than BYTES_CAP.
+
+    ``estimated_bytes`` is the dry-run value when it is above the cap, and
+    None when the dry run returned no estimate.
+    """
+
+    def __init__(self, message: str, estimated_bytes: int | None) -> None:
+        super().__init__(message)
+        self.estimated_bytes = estimated_bytes
+
+
+@cache
+def get_client() -> bigquery.Client:
+    """Return the process-wide client, creating it on the first call."""
+    return bigquery.Client()
 
 
 def run_query(
@@ -24,7 +39,7 @@ def run_query(
 
     Returns the result rows as plain dicts and the dry-run byte estimate.
     """
-    client = bigquery.Client()
+    client = get_client()
 
     dry_run_config = bigquery.QueryJobConfig()
     dry_run_config.dry_run = True
@@ -33,10 +48,13 @@ def run_query(
     dry_run_job = client.query(sql, job_config=dry_run_config)
     estimated_bytes = dry_run_job.total_bytes_processed
     if estimated_bytes is None:
-        raise CostCapExceeded("dry run did not return total_bytes_processed")
+        raise CostCapExceeded(
+            "dry run did not return total_bytes_processed", None
+        )
     if estimated_bytes > BYTES_CAP:
         raise CostCapExceeded(
-            f"estimated bytes {estimated_bytes} are above the cap of {BYTES_CAP}"
+            f"estimated bytes {estimated_bytes} are above the cap of {BYTES_CAP}",
+            estimated_bytes,
         )
 
     run_config = bigquery.QueryJobConfig()

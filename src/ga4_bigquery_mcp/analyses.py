@@ -79,23 +79,27 @@ LIMIT @limit
 """
 
 
+class InvalidInputError(ValueError):
+    """A date or limit failed a fixed check and is not sent to BigQuery."""
+
+
 def _validate_date_range(start_date: date, end_date: date) -> tuple[str, str]:
     """Return YYYYMMDD suffixes after checking the allowed sample range."""
     for value in (start_date, end_date):
         # datetime is a date subclass, but the callers pass calendar dates.
         if isinstance(value, datetime) or not isinstance(value, date):
-            raise ValueError("start_date and end_date must be datetime.date")
+            raise InvalidInputError("start_date and end_date must be datetime.date")
         if value < _MIN_DATE or value > _MAX_DATE:
-            raise ValueError("dates must be between 2020-11-01 and 2021-01-31")
+            raise InvalidInputError("dates must be between 2020-11-01 and 2021-01-31")
     if start_date > end_date:
-        raise ValueError("start_date must not be after end_date")
+        raise InvalidInputError("start_date must not be after end_date")
     return start_date.strftime("%Y%m%d"), end_date.strftime("%Y%m%d")
 
 
 def _validate_limit(limit: int) -> None:
     # bool is an int subclass and is not a valid row limit.
     if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 50:
-        raise ValueError("limit must be an integer between 1 and 50")
+        raise InvalidInputError("limit must be an integer between 1 and 50")
 
 
 def _suffix_parameters(

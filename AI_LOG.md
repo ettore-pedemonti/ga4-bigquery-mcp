@@ -73,3 +73,25 @@ This file records how AI tools were used in this repository: what was requested,
 **Open**
 - `run_query` still creates a new `bigquery.Client` on every call (from block 1).
 - README to state: users per row overlap and are not summed; the threshold applies to users, not purchases; two requests with overlapping periods can isolate a single day by difference.
+
+## Block 2 (part 2a) – Shared client, input errors and call log (2026-12-12)
+
+**Done manually**
+- Call log design decided before the request, with the choices reviewed by a second AI model: one JSON Lines file outside the repository, path from `GA4_MCP_CALL_LOG` with a default under `~/.local/state`, closed lists of tools and outcomes, no raw input, exception messages or result rows. The log fails closed: every write failure raises `CallLogUnavailable`, and the server in the next part returns no data in that case.
+
+**Requested from the agent**
+- Plan mode, then built in Agent mode: `get_client()` cached so the BigQuery client is created once per process (open item from block 1); `estimated_bytes` on `CostCapExceeded`; `InvalidInputError(ValueError)` for every input check, with fixed messages that never include the input; `call_log.py` with `call_log_path`, `check_call_log`, `outcome_for_exception` and `log_call`; tests without BigQuery, with an autouse fixture that points the log at a temporary file.
+
+**Corrected**
+- After review, concurrent calls were found possible: the MCP SDK runs synchronous tools in worker threads, and log writes were not serialized. A lock around the write and a test with eight threads writing 400 lines were added in Agent mode.
+
+**Verified**
+- `git status`: only the planned files changed.
+- `RUN_BIGQUERY_TESTS=1 uv run pytest tests/test_bigquery_integration.py`, after the client change: 7 passed, reference values unchanged.
+- `uv run pytest`, after the lock: 68 passed, 7 skipped.
+- A marker string sent as input does not appear in any `InvalidInputError` message.
+- Code read function by function; no credentials or out-of-scope references in the new files.
+
+**Open**
+- The lock serializes writes within one process only; several processes writing the same file are not coordinated.
+- The BigQuery client is not closed explicitly; it lives as long as the process.

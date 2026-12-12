@@ -5,6 +5,7 @@ from datetime import date, datetime
 import pytest
 
 from ga4_bigquery_mcp.analyses import (
+    InvalidInputError,
     UnsafeOutputError,
     _check_traffic_rows,
     revenue_by_day,
@@ -198,3 +199,55 @@ def test_top_products_rejects_invalid_limit(
 ) -> None:
     with pytest.raises(ValueError):
         top_products(date(2020, 12, 1), date(2020, 12, 31), limit)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(
+    ("start_date", "end_date"),
+    [
+        (date(2020, 10, 31), date(2020, 12, 1)),
+        (date(2020, 12, 1), date(2021, 2, 1)),
+        (date(2020, 12, 2), date(2020, 12, 1)),
+        (datetime(2020, 12, 1), date(2020, 12, 31)),
+        ("2020-12-01", date(2020, 12, 31)),
+    ],
+)
+@pytest.mark.parametrize(
+    "analysis",
+    [traffic_by_source, revenue_by_day, top_products],
+)
+def test_analyses_reject_invalid_dates_as_invalid_input(
+    block_run_query: None,
+    analysis: object,
+    start_date: object,
+    end_date: object,
+) -> None:
+    with pytest.raises(InvalidInputError):
+        if analysis is top_products:
+            top_products(start_date, end_date, 10)  # type: ignore[arg-type]
+        else:
+            analysis(start_date, end_date)  # type: ignore[operator]
+
+
+@pytest.mark.parametrize("limit", [0, 51, True])
+def test_top_products_rejects_invalid_limit_as_invalid_input(
+    block_run_query: None, limit: object
+) -> None:
+    with pytest.raises(InvalidInputError):
+        top_products(date(2020, 12, 1), date(2020, 12, 31), limit)  # type: ignore[arg-type]
+
+
+def test_invalid_input_message_omits_the_marker(block_run_query: None) -> None:
+    """Rejected input is not copied into the error message."""
+    marker = "MARKER-7f3a9c"
+    with pytest.raises(InvalidInputError) as start_error:
+        traffic_by_source(marker, date(2020, 12, 31))  # type: ignore[arg-type]
+    assert marker not in str(start_error.value)
+    with pytest.raises(InvalidInputError) as revenue_error:
+        revenue_by_day(marker, date(2020, 12, 31))  # type: ignore[arg-type]
+    assert marker not in str(revenue_error.value)
+    with pytest.raises(InvalidInputError) as products_start_error:
+        top_products(marker, date(2020, 12, 31), 10)  # type: ignore[arg-type]
+    assert marker not in str(products_start_error.value)
+    with pytest.raises(InvalidInputError) as limit_error:
+        top_products(date(2020, 12, 1), date(2020, 12, 31), marker)  # type: ignore[arg-type]
+    assert marker not in str(limit_error.value)

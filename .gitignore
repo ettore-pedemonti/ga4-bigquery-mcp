@@ -11,3 +11,10 @@ wheels/
 
 # Local private notes, never committed
 privato/
+
+# Local secrets and environment configuration
+.env
+.env.*
+
+# Local ADK session data
+.adk/

@@ -160,7 +160,8 @@ This file records how AI tools were used in this repository: what was requested,
 - Plan mode, then built in Agent mode: `README.md` written only from a supplied list of verified facts (tools, controls, setup, reference figures, test results, limitations), an MIT `LICENSE`, and the project description in `pyproject.toml`.
 
 **Corrected**
-- Nothing: the planned README was checked sentence by sentence against the code and the Block 3 results before building.
+- Before building: nothing; the planned README was checked sentence by sentence against the code and the Block 3 results.
+- After a review of the whole repository before publication: the `<your project id>` placeholder made the commands fail when copied into a shell (`<` is read as input redirection), so it became `your-project-id`; `GOOGLE_CLOUD_PROJECT` was added to the command-line check and to the BigQuery test command; a missing blank line in `call_log.py` and the missing final newline in `.gitignore` were fixed. `uv run pytest` afterwards: 96 passed, 7 skipped.
 
 **Verified**
 - Written files match the plan; only `README.md`, `LICENSE` and the description line in `pyproject.toml` changed; `uv.lock` unchanged.

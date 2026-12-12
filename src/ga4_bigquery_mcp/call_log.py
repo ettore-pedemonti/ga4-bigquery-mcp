@@ -26,6 +26,7 @@ OUTCOMES = frozenset(
 
 _WRITE_LOCK = threading.Lock()
 
+
 def call_log_path() -> Path:
     """Return the configured log path, or the default under the home directory."""
     configured = os.environ.get(CALL_LOG_ENV_VAR)

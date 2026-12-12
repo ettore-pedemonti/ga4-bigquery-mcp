@@ -48,7 +48,7 @@ gcloud auth application-default login
 
 ## Setup and usage
 
-Commands below are run from the repository root.
+Commands below are run from the repository root. Replace `your-project-id` with the ID of your Google Cloud project.
 
 Install:
 
@@ -59,13 +59,13 @@ uv sync
 ### Command-line check
 
 ```bash
-uv run python -m ga4_bigquery_mcp --start 2020-12-01 --end 2020-12-31
+GOOGLE_CLOUD_PROJECT=your-project-id uv run python -m ga4_bigquery_mcp --start 2020-12-01 --end 2020-12-31
 ```
 
 ### MCP server
 
 ```bash
-GOOGLE_CLOUD_PROJECT=<your project id> uv run ga4-bigquery-mcp
+GOOGLE_CLOUD_PROJECT=your-project-id uv run ga4-bigquery-mcp
 ```
 
 ### Claude Desktop
@@ -78,7 +78,7 @@ Entry under `mcpServers` in `claude_desktop_config.json`:
     "ga4-bigquery": {
       "command": "uv",
       "args": ["--directory", "/path/to/ga4-bigquery-mcp", "run", "ga4-bigquery-mcp"],
-      "env": {"GOOGLE_CLOUD_PROJECT": "<your project id>"}
+      "env": {"GOOGLE_CLOUD_PROJECT": "your-project-id"}
     }
   }
 }
@@ -111,6 +111,10 @@ uv run pytest
 ```
 
 Tests that query BigQuery run only with `RUN_BIGQUERY_TESTS=1`.
+
+```bash
+GOOGLE_CLOUD_PROJECT=your-project-id RUN_BIGQUERY_TESTS=1 uv run pytest
+```
 
 ## Example check
 

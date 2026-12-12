@@ -148,3 +148,22 @@ This file records how AI tools were used in this repository: what was requested,
 **Open**
 - `gemini-3.8-flash` not yet verified end to end: the run after the timeout fix returned `503 UNAVAILABLE` (high demand).
 - A client timeout does not stop the server: a query can complete after the client has discarded its result. Not checked in the call log.
+
+
+## Block 4 – Documentation and publication checks (2026-12-12)
+
+**Done manually**
+- Agent rerun with `GA4_AGENT_MODEL=gemini-3.5-flash-lite`: same December 2020 figures as the reference, one `traffic_by_source` call. A further attempt with `gemini-3.8-flash` again returned `503 UNAVAILABLE`.
+- MIT chosen as the license.
+
+**Requested from the agent**
+- Plan mode, then built in Agent mode: `README.md` written only from a supplied list of verified facts (tools, controls, setup, reference figures, test results, limitations), an MIT `LICENSE`, and the project description in `pyproject.toml`.
+
+**Corrected**
+- Nothing: the planned README was checked sentence by sentence against the code and the Block 3 results before building.
+
+**Verified**
+- Written files match the plan; only `README.md`, `LICENSE` and the description line in `pyproject.toml` changed; `uv.lock` unchanged.
+- `uv run pytest`: 96 passed, 7 skipped.
+- Search for out-of-scope terms in all files and in the full history: only the author name (commit author, `pyproject.toml`, `LICENSE`) and one false positive ("model selection" in a test docstring).
+- No API key pattern and no `.env` file in the history.

@@ -1,7 +1,7 @@
 [project]
 name = "ga4-bigquery-mcp"
 version = "0.1.0"
-description = "Add your description here"
+description = "MCP server exposing fixed, cost-capped analyses of the public GA4 sample dataset on BigQuery, with an ADK agent client."
 readme = "README.md"
 authors = [
     { name = "Ettore Pedemonti", email = "91797276+ettore-pedemonti@users.noreply.github.com" }
